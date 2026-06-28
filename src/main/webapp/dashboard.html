@@ -3,68 +3,847 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Mediation Portal</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Operations Dashboard - NOC Mediation Portal</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Stylesheet -->
     <link rel="stylesheet" href="css/style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
     <div class="dashboard-layout">
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <h2>Mediation</h2>
-                <span style="color: var(--secondary); font-size: 0.8rem; font-weight: 600;">PORTAL</span>
+                <h2>
+                    <i data-lucide="activity" style="color: var(--primary); width: 20px; height: 20px;"></i>
+                    <span>NOC Portal</span>
+                </h2>
+                <div style="display: flex; align-items: center; gap: 0.4rem; padding-left: 1.5rem;">
+                    <span class="status-indicator status-online status-pulsing"></span>
+                    <span style="color: var(--secondary); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;">System Online</span>
+                </div>
             </div>
-            
+
+            <div class="sidebar-section-title">Operations</div>
             <nav class="sidebar-nav">
-                <a href="dashboard.html" class="nav-item active">Dashboard Overview</a>
-                <a href="nodes.html" class="nav-item">Manage Nodes</a>
-                <a href="rules.html" class="nav-item">Mediation Rules</a>
+                <a href="dashboard.html" class="nav-item active">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard Overview</span>
+                </a>
+                <a href="nodes.html" class="nav-item">
+                    <i data-lucide="server"></i>
+                    <span>Manage Nodes</span>
+                </a>
+                <a href="rules.html" class="nav-item">
+                    <i data-lucide="git-branch"></i>
+                    <span>Mediation Rules</span>
+                </a>
             </nav>
-            
-            <div style="padding: 1.5rem; border-top: 1px solid var(--border);">
-                <a href="/logout" class="nav-item" style="color: var(--danger);">Logout</a>
+
+            <div style="padding: 0.85rem; border-top: 1px solid var(--border);">
+                <a href="/logout" class="nav-item" style="color: var(--danger);">
+                    <i data-lucide="log-out"></i>
+                    <span>Logout</span>
+                </a>
             </div>
         </aside>
 
         <!-- Main Content -->
         <main class="main-content">
+            <!-- Header bar -->
             <div class="page-header">
                 <div>
-                    <h1>Dashboard Overview</h1>
-                    <p style="color: var(--text-muted); margin-top: 0.25rem;">Welcome back to the Mediation Portal</p>
+                    <h1>Operations Dashboard</h1>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.15rem;">Verified Database Inventory & Runtime Diagnostics</p>
+                </div>
+
+                <div class="top-bar-metrics">
+                    <div class="top-metric">
+                        <span>APP UPTIME</span>
+                        <span id="appUptimeHeader">...</span>
+                    </div>
+                    <div style="width: 1px; height: 16px; background: var(--border);"></div>
+                    <div class="top-metric">
+                        <span>DB STATUS</span>
+                        <span id="dbStatusLabel" style="color: var(--secondary); font-weight: bold;">CHECKING</span>
+                    </div>
+                    <div style="width: 1px; height: 16px; background: var(--border);"></div>
+                    <div class="top-metric">
+                        <span>NOC CLOCK</span>
+                        <span id="liveClock" style="color: #ffffff;">00:00:00 UTC</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- Stats or placeholder -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
-                <div style="background: var(--surface); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
-                    <h3 style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem; font-weight: 500;">Total Nodes</h3>
-                    <div style="font-size: 2rem; font-weight: 700;" id="totalNodes">...</div>
+            <!-- ROW 1: 6 KPI Cards Grid -->
+            <div class="kpi-grid">
+                <!-- Configured Nodes (API bound) -->
+                <div class="kpi-card purple">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Total Nodes</span>
+                        <div class="kpi-icon"><i data-lucide="server"></i></div>
+                    </div>
+                    <div class="kpi-value" id="totalNodes">...</div>
+                    <div class="kpi-meta">
+                        <i data-lucide="shield-check" style="color: var(--secondary);"></i>
+                        <span>Active Elements</span>
+                    </div>
                 </div>
-                <div style="background: var(--surface); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
-                    <h3 style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem; font-weight: 500;">Active Rules</h3>
-                    <div style="font-size: 2rem; font-weight: 700;" id="totalRules">...</div>
+
+                <!-- Active Rules (API bound) -->
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Active Rules</span>
+                        <div class="kpi-icon"><i data-lucide="git-merge"></i></div>
+                    </div>
+                    <div class="kpi-value" id="totalRules">...</div>
+                    <div class="kpi-meta">
+                        <i data-lucide="shuffle" style="color: var(--primary);"></i>
+                        <span>Flow Policies</span>
+                    </div>
+                </div>
+
+                <!-- Collectors -->
+                <div class="kpi-card success">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Collectors</span>
+                        <div class="kpi-icon"><i data-lucide="radio-tower"></i></div>
+                    </div>
+                    <div class="kpi-value" id="collectorCount">...</div>
+                    <div class="kpi-meta">
+                        <i data-lucide="database" style="color: var(--secondary);"></i>
+                        <span>Derived from Nodes table</span>
+                    </div>
+                </div>
+
+                <!-- Gateways -->
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Gateways</span>
+                        <div class="kpi-icon"><i data-lucide="database"></i></div>
+                    </div>
+                    <div class="kpi-value" id="gatewayCount">...</div>
+                    <div class="kpi-meta">
+                        <i data-lucide="table" style="color: var(--primary);"></i>
+                        <span>Derived from Nodes table</span>
+                    </div>
+                </div>
+
+                <!-- JVM Heap -->
+                <div class="kpi-card warning">
+                    <div class="kpi-header">
+                        <span class="kpi-title">JVM Heap Used</span>
+                        <div class="kpi-icon"><i data-lucide="memory-stick"></i></div>
+                    </div>
+                    <div class="kpi-value" id="heapUsedValue">...</div>
+                    <div class="kpi-meta">
+                        <span id="heapUsedMeta">Runtime MXBean</span>
+                    </div>
+                </div>
+
+                <!-- Active Sessions -->
+                <div class="kpi-card purple">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Active Sessions</span>
+                        <div class="kpi-icon"><i data-lucide="users"></i></div>
+                    </div>
+                    <div class="kpi-value" id="activeSessions">...</div>
+                    <div class="kpi-meta">
+                        <span>Servlet session listener</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 2: Canvas Pipeline Stream + NOC Health Gauges -->
+            <div class="ops-grid ops-grid-main">
+                <!-- Mediation Pipeline -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">
+                            <i data-lucide="network" style="color: var(--primary);"></i>
+                            Mediation Pipeline Topology
+                        </h3>
+                        <span class="badge badge-primary">Visual Topology</span>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="pipelineCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- System Health Gauges -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">
+                            <i data-lucide="bar-chart-2" style="color: var(--primary);"></i>
+                            Java Runtime Metrics
+                        </h3>
+                    </div>
+                    <div class="health-meters-grid">
+                        <!-- Gauge 1: Heap -->
+                        <div class="gauge-container">
+                            <svg class="gauge-svg">
+                                <circle class="gauge-bg" cx="24" cy="24" r="20" />
+                                <circle class="gauge-val" id="heapGauge" cx="24" cy="24" r="20" stroke="var(--primary)" stroke-dasharray="125.6" stroke-dashoffset="125.6" />
+                                <text class="gauge-text" id="heapGaugeText" x="24" y="27">...</text>
+                            </svg>
+                            <span class="gauge-label">Heap</span>
+                        </div>
+                        <!-- Gauge 2: CPU -->
+                        <div class="gauge-container">
+                            <svg class="gauge-svg">
+                                <circle class="gauge-bg" cx="24" cy="24" r="20" />
+                                <circle class="gauge-val" id="cpuGauge" cx="24" cy="24" r="20" stroke="var(--accent-purple)" stroke-dasharray="125.6" stroke-dashoffset="110" />
+                                <text class="gauge-text" id="cpuGaugeText" x="24" y="27">...</text>
+                            </svg>
+                            <span class="gauge-label">CPU Load</span>
+                        </div>
+                        <!-- Gauge 3: Memory -->
+                        <div class="gauge-container">
+                            <svg class="gauge-svg">
+                                <circle class="gauge-bg" cx="24" cy="24" r="20" />
+                                <circle class="gauge-val" id="threadGauge" cx="24" cy="24" r="20" stroke="var(--warning)" stroke-dasharray="125.6" stroke-dashoffset="0" />
+                                <text class="gauge-text" id="threadGaugeText" x="24" y="27">...</text>
+                            </svg>
+                            <span class="gauge-label">Threads</span>
+                        </div>
+                        <!-- Gauge 4: Disk -->
+                        <div class="gauge-container">
+                            <svg class="gauge-svg">
+                                <circle class="gauge-bg" cx="24" cy="24" r="20" />
+                                <circle class="gauge-val" id="diskGauge" cx="24" cy="24" r="20" stroke="var(--secondary)" stroke-dasharray="125.6" stroke-dashoffset="125.6" />
+                                <text class="gauge-text" id="diskGaugeText" x="24" y="27">...</text>
+                            </svg>
+                            <span class="gauge-label">Disk</span>
+                        </div>
+                        <!-- Gauge 5: Availability -->
+                        <div class="gauge-container">
+                            <svg class="gauge-svg">
+                                <circle class="gauge-bg" cx="24" cy="24" r="20" />
+                                <circle class="gauge-val" cx="24" cy="24" r="20" stroke="var(--secondary)" stroke-dasharray="125.6" stroke-dashoffset="0" />
+                                <text class="gauge-text" id="uptimeGaugeText" x="24" y="27">...</text>
+                            </svg>
+                            <span class="gauge-label">Uptime</span>
+                        </div>
+                    </div>
+                    <div style="margin-top: 0.5rem; display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">
+                        <span>JVM: <strong id="jvmName" style="color: var(--primary);">...</strong></span>
+                        <span>CPU SOURCE: <strong style="color: var(--secondary);">MXBean</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 3: Database and Runtime Intelligence -->
+            <div class="ops-grid ops-grid-three">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">
+                            <i data-lucide="database" style="color: var(--primary);"></i>
+                            Database Summary
+                        </h3>
+                        <span class="badge badge-success" id="databaseBadge">Checking</span>
+                    </div>
+                    <div class="stat-strip">
+                        <div class="stat-row">
+                            <div class="stat-row-label"><i data-lucide="server"></i>Nodes Table Rows</div>
+                            <div class="stat-row-value" id="dbNodesCount">...</div>
+                        </div>
+                        <div class="stat-row">
+                            <div class="stat-row-label"><i data-lucide="git-branch"></i>Rules Table Rows</div>
+                            <div class="stat-row-value success" id="dbRulesCount">...</div>
+                        </div>
+                        <div class="stat-row">
+                            <div class="stat-row-label"><i data-lucide="hash"></i>Latest Node ID</div>
+                            <div class="stat-row-value" id="latestNodeId">...</div>
+                        </div>
+                        <div class="stat-row">
+                            <div class="stat-row-label"><i data-lucide="hash"></i>Latest Rule ID</div>
+                            <div class="stat-row-value" id="latestRuleId">...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">
+                            <i data-lucide="server-cog" style="color: var(--secondary);"></i>
+                            Node Inventory
+                        </h3>
+                        <span class="badge badge-success">Database Records</span>
+                    </div>
+                    <div class="node-avail-grid" id="dashboardNodeAvailability">
+                        <div class="node-avail-item">
+                            <div class="node-avail-icon"><i data-lucide="loader"></i></div>
+                            <div class="node-avail-info">
+                                <div class="node-avail-name">Loading network elements</div>
+                                <div class="node-avail-host">querying /api/nodes</div>
+                            </div>
+                            <div class="node-avail-status online"><span class="status-indicator status-online status-pulsing"></span>Sync</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">
+                            <i data-lucide="activity-square" style="color: var(--accent-purple);"></i>
+                            Runtime Details
+                        </h3>
+                    </div>
+                    <div class="stat-strip">
+                        <div class="stat-row">
+                            <div class="stat-row-label"><i data-lucide="cpu"></i>Processors</div>
+                            <div class="stat-row-value" id="processorCount">...</div>
+                        </div>
+                        <div class="stat-row">
+                            <div class="stat-row-label"><i data-lucide="activity"></i>System Load Average</div>
+                            <div class="stat-row-value success" id="systemLoadAverage">...</div>
+                        </div>
+                        <div class="stat-row">
+                            <div class="stat-row-label"><i data-lucide="hard-drive"></i>Disk Path</div>
+                            <div class="stat-row-value warning" id="diskPath">...</div>
+                        </div>
+                        <div class="stat-row">
+                            <div class="stat-row-label"><i data-lucide="user"></i>Current User</div>
+                            <div class="stat-row-value" id="currentUser">...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 4: Logs Ticker + Last Rule Changes Activity Feed -->
+            <div class="ops-grid ops-grid-main">
+                <!-- Logs Console -->
+                <div class="console-panel">
+                    <div class="console-header">
+                        <span>REAL APPLICATION EVENT FEED</span>
+                        <span style="color: var(--primary);">SERVER STATE</span>
+                    </div>
+                    <div class="console-body" id="consoleBody">
+                        <!-- Content loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Last Rule Changes -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">
+                            <i data-lucide="git-commit" style="color: var(--accent-purple);"></i>
+                            Recent Application Events
+                        </h3>
+                    </div>
+                    <div class="timeline-feed">
+                        <div class="timeline-item">
+                            <div class="timeline-time">...</div>
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Loading events</div>
+                                <div class="timeline-desc">Reading application event registry.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 5: Microservices status & Controls Matrix -->
+            <div class="ops-grid ops-grid-two">
+                <!-- Microservices Status -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">
+                            <i data-lucide="cpu" style="color: var(--primary);"></i>
+                            Rule Inventory Summary
+                        </h3>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                        <div id="ruleInventorySummary" style="display: contents;"></div>
+                    </div>
+                </div>
+
+                <!-- Control Console -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">
+                            <i data-lucide="zap" style="color: var(--primary);"></i>
+                            Verified Data Sources
+                        </h3>
+                    </div>
+                    <div class="action-grid">
+                        <button class="action-btn" type="button" onclick="refreshDashboardMetrics()">
+                            <i data-lucide="refresh-cw"></i>
+                            <span>Refresh Metrics</span>
+                        </button>
+                        <button class="action-btn" type="button">
+                            <i data-lucide="database"></i>
+                            <span>Database Counts</span>
+                        </button>
+                        <button class="action-btn" type="button">
+                            <i data-lucide="cpu"></i>
+                            <span>JVM MXBeans</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </main>
     </div>
 
+    <!-- Scripts -->
     <script src="js/app.js"></script>
     <script>
-        async function loadStats() {
+        async function refreshDashboardMetrics() {
             const nodesRes = await fetchJSON('/api/nodes');
-            if (nodesRes && nodesRes.ok) {
-                document.getElementById('totalNodes').innerText = nodesRes.data.length;
-            }
-            
             const rulesRes = await fetchJSON('/api/rules');
-            if (rulesRes && rulesRes.ok) {
-                document.getElementById('totalRules').innerText = rulesRes.data.length;
+            const metricsRes = await fetchJSON('/api/dashboard-metrics');
+
+            const nodes = nodesRes && nodesRes.ok ? nodesRes.data : [];
+            const rules = rulesRes && rulesRes.ok ? rulesRes.data : [];
+            const metrics = metricsRes && metricsRes.ok ? metricsRes.data : null;
+
+            if (metrics) {
+                renderMetrics(metrics, nodes, rules);
+            } else {
+                renderFallbackMetrics(nodes, rules);
             }
         }
-        
-        document.addEventListener('DOMContentLoaded', loadStats);
+
+        function renderMetrics(metrics, nodes, rules) {
+            const db = metrics.database || {};
+            const runtime = metrics.runtime || {};
+
+            document.getElementById('totalNodes').innerText = db.totalNodes ?? nodes.length;
+            document.getElementById('totalRules').innerText = db.totalRules ?? rules.length;
+            document.getElementById('collectorCount').innerText = db.collectors ?? countCollectors(nodes);
+            document.getElementById('gatewayCount').innerText = db.gateways ?? Math.max(nodes.length - countCollectors(nodes), 0);
+            document.getElementById('activeSessions').innerText = metrics.activeSessions ?? 0;
+
+            const heapPercent = numeric(runtime.heapUsedPercent);
+            const cpuPercent = numeric(runtime.processCpuPercent ?? runtime.systemCpuPercent);
+            const diskPercent = numeric(runtime.diskUsedPercent);
+
+            document.getElementById('heapUsedValue').innerText = heapPercent === null ? 'N/A' : `${heapPercent.toFixed(1)}%`;
+            document.getElementById('heapUsedMeta').innerText = `${formatBytes(runtime.heapUsedBytes)} / ${formatBytes(runtime.heapMaxBytes)}`;
+            document.getElementById('appUptimeHeader').innerText = formatDuration(runtime.uptimeMillis);
+            document.getElementById('dbStatusLabel').innerText = db.connected ? 'CONNECTED' : 'UNAVAILABLE';
+            document.getElementById('dbStatusLabel').style.color = db.connected ? 'var(--secondary)' : 'var(--danger)';
+            document.getElementById('databaseBadge').innerText = db.connected ? 'Connected' : 'Unavailable';
+            document.getElementById('databaseBadge').className = db.connected ? 'badge badge-success' : 'badge badge-danger';
+            document.getElementById('dbNodesCount').innerText = db.totalNodes ?? nodes.length;
+            document.getElementById('dbRulesCount').innerText = db.totalRules ?? rules.length;
+            document.getElementById('latestNodeId').innerText = db.latestNodeId ? `#${db.latestNodeId}` : 'None';
+            document.getElementById('latestRuleId').innerText = db.latestRuleId ? `#${db.latestRuleId}` : 'None';
+            document.getElementById('jvmName').innerText = runtime.jvmName || 'JVM';
+            document.getElementById('processorCount').innerText = runtime.availableProcessors ?? 'N/A';
+            document.getElementById('systemLoadAverage').innerText = runtime.systemLoadAverage >= 0 ? runtime.systemLoadAverage.toFixed(2) : 'N/A';
+            document.getElementById('diskPath').innerText = runtime.diskPath || 'N/A';
+            document.getElementById('currentUser').innerText = metrics.currentUser || 'Authenticated session';
+
+            updateGauge('heapGauge', 'heapGaugeText', heapPercent, heapPercent === null ? 'N/A' : `${heapPercent.toFixed(0)}%`);
+            updateGauge('cpuGauge', 'cpuGaugeText', cpuPercent, cpuPercent === null ? 'N/A' : `${cpuPercent.toFixed(0)}%`);
+            updateGauge('threadGauge', 'threadGaugeText', null, String(runtime.threadCount ?? 'N/A'));
+            updateGauge('diskGauge', 'diskGaugeText', diskPercent, diskPercent === null ? 'N/A' : `${diskPercent.toFixed(0)}%`);
+            document.getElementById('uptimeGaugeText').textContent = shortDuration(runtime.uptimeMillis);
+
+            renderDashboardNodeInventory(nodes);
+            renderRuleInventory(rules, nodes);
+            renderEvents(metrics.events || []);
+            renderConsole(metrics, db, runtime);
+
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        function renderFallbackMetrics(nodes, rules) {
+            document.getElementById('totalNodes').innerText = nodes.length;
+            document.getElementById('totalRules').innerText = rules.length;
+            document.getElementById('collectorCount').innerText = countCollectors(nodes);
+            document.getElementById('gatewayCount').innerText = Math.max(nodes.length - countCollectors(nodes), 0);
+            renderDashboardNodeInventory(nodes);
+            renderRuleInventory(rules, nodes);
+            renderConsole(null, { connected: false }, {});
+        }
+
+        function renderDashboardNodeInventory(nodes) {
+            const container = document.getElementById('dashboardNodeAvailability');
+            if (!container) return;
+
+            if (!nodes || nodes.length === 0) {
+                container.innerHTML = `
+                    <div class="node-avail-item">
+                        <div class="node-avail-icon"><i data-lucide="server-off"></i></div>
+                        <div class="node-avail-info">
+                            <div class="node-avail-name">No nodes registered</div>
+                            <div class="node-avail-host">collector pool empty</div>
+                        </div>
+                        <div class="node-avail-status offline"><span class="status-indicator status-offline"></span>None</div>
+                    </div>
+                `;
+                if (window.lucide) window.lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = nodes.slice(0, 5).map(node => {
+                const name = node.nodeName || 'NODE';
+                const lower = name.toLowerCase();
+                let icon = 'server';
+                if (lower.includes('msc')) icon = 'phone-call';
+                else if (lower.includes('sms')) icon = 'message-square';
+                else if (lower.includes('pgw')) icon = 'globe';
+                else if (lower.includes('bill') || lower.includes('gw')) icon = 'database';
+
+                return `
+                    <div class="node-avail-item">
+                        <div class="node-avail-icon"><i data-lucide="${icon}"></i></div>
+                        <div class="node-avail-info">
+                            <div class="node-avail-name">${name}</div>
+                            <div class="node-avail-host">${node.host}:${node.port}</div>
+                        </div>
+                        <div class="node-avail-status online">Configured</div>
+                    </div>
+                `;
+            }).join('');
+
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            refreshDashboardMetrics();
+            initClock();
+            initPipelineCanvas();
+            setInterval(refreshDashboardMetrics, 30000);
+        });
+
+        // 1. Clock
+        function initClock() {
+            const clockEl = document.getElementById('liveClock');
+            function updateClock() {
+                const now = new Date();
+                const timeString = now.toUTCString().replace('GMT', 'UTC');
+                clockEl.innerText = timeString;
+            }
+            setInterval(updateClock, 1000);
+            updateClock();
+        }
+
+        const consoleEl = document.getElementById('consoleBody');
+
+        function renderConsole(metrics, db, runtime) {
+            const lines = [
+                ['DATABASE', db.connected ? `Database connected. Nodes=${db.totalNodes ?? 0}, Rules=${db.totalRules ?? 0}` : 'Database connection unavailable'],
+                ['RUNTIME', `JVM uptime ${formatDuration(runtime.uptimeMillis)}, threads ${runtime.threadCount ?? 'N/A'}`],
+                ['MEMORY', `Heap used ${formatBytes(runtime.heapUsedBytes)} of ${formatBytes(runtime.heapMaxBytes)}`],
+                ['SESSION', `Active servlet sessions: ${metrics ? metrics.activeSessions : 'N/A'}`]
+            ];
+
+            consoleEl.innerHTML = lines.map(([tag, text]) => `
+                <div class="console-line">
+                    <span class="console-time">[${new Date().toISOString().slice(11, 19)}]</span>
+                    <span class="console-tag">[${tag}]</span>
+                    <span class="console-text">${text}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderEvents(events) {
+            const feed = document.querySelector('.timeline-feed');
+            if (!feed) return;
+
+            if (!events.length) {
+                feed.innerHTML = `
+                    <div class="timeline-item">
+                        <div class="timeline-time">--:--</div>
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">No events recorded</div>
+                            <div class="timeline-desc">The application event registry has no entries yet.</div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            feed.innerHTML = events.slice(0, 6).map(event => {
+                const date = new Date(event.timestamp);
+                return `
+                    <div class="timeline-item success">
+                        <div class="timeline-time">${date.toISOString().slice(11, 16)}</div>
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">${event.type}</div>
+                            <div class="timeline-desc">${event.message}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderRuleInventory(rules, nodes) {
+            const container = document.getElementById('ruleInventorySummary');
+            if (!container) return;
+
+            if (!rules.length) {
+                container.innerHTML = `
+                    <div class="service-status-item">
+                        <div class="service-name"><i data-lucide="git-branch" style="color: var(--text-muted);"></i><span>No mediation rules configured</span></div>
+                        <span class="badge badge-warning">Empty</span>
+                    </div>
+                `;
+                return;
+            }
+
+            const nodeById = new Map(nodes.map(node => [node.id, node]));
+            container.innerHTML = rules.slice(0, 4).map(rule => {
+                const source = nodeById.get(rule.sourceNodeId);
+                const dest = nodeById.get(rule.destinationNodeId);
+                return `
+                    <div class="service-status-item">
+                        <div class="service-name">
+                            <i data-lucide="git-merge" style="color: var(--primary);"></i>
+                            <span>#${rule.id} ${source ? source.nodeName : rule.sourceNodeId} -> ${dest ? dest.nodeName : rule.destinationNodeId}</span>
+                        </div>
+                        <span class="badge badge-success">Configured</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateGauge(circleId, textId, percent, label) {
+            const circle = document.getElementById(circleId);
+            const text = document.getElementById(textId);
+            const maxPerim = 125.6;
+            text.textContent = label;
+            if (percent === null) {
+                circle.style.strokeDashoffset = maxPerim;
+                return;
+            }
+            circle.style.strokeDashoffset = maxPerim - (Math.max(0, Math.min(percent, 100)) / 100) * maxPerim;
+        }
+
+        function countCollectors(nodes) {
+            return nodes.filter(node => {
+                const name = (node.nodeName || '').toLowerCase();
+                return name.includes('msc') || name.includes('sms') || name.includes('pgw');
+            }).length;
+        }
+
+        function numeric(value) {
+            return typeof value === 'number' && Number.isFinite(value) ? value : null;
+        }
+
+        function formatBytes(bytes) {
+            if (typeof bytes !== 'number' || bytes < 0) return 'N/A';
+            const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+            let value = bytes;
+            let index = 0;
+            while (value >= 1024 && index < units.length - 1) {
+                value /= 1024;
+                index++;
+            }
+            return `${value.toFixed(value >= 10 || index === 0 ? 0 : 1)} ${units[index]}`;
+        }
+
+        function formatDuration(ms) {
+            if (typeof ms !== 'number') return 'N/A';
+            const seconds = Math.floor(ms / 1000);
+            const days = Math.floor(seconds / 86400);
+            const hours = Math.floor((seconds % 86400) / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            if (days > 0) return `${days}d ${hours}h`;
+            if (hours > 0) return `${hours}h ${minutes}m`;
+            return `${minutes}m ${seconds % 60}s`;
+        }
+
+        function shortDuration(ms) {
+            if (typeof ms !== 'number') return 'N/A';
+            const minutes = Math.floor(ms / 60000);
+            if (minutes < 60) return `${minutes}m`;
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) return `${hours}h`;
+            return `${Math.floor(hours / 24)}d`;
+        }
+
+        // 5. Multi-Stage Pipeline Canvas Flow
+        function initPipelineCanvas() {
+            const container = document.querySelector('.canvas-container');
+            const canvas = document.getElementById('pipelineCanvas');
+            const ctx = canvas.getContext('2d');
+
+            function resizeCanvas() {
+                canvas.width = container.clientWidth;
+                canvas.height = container.clientHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            // Stages definition (MSC/SMSC/PGW -> Collection -> Validation -> Normalization -> Routing -> Transformation -> Billing -> Delivery)
+            const stages = {
+                sources: [
+                    { name: 'MSC', label: 'Voice', x: 0.08, y: 0.25, color: '#00e5ff' },
+                    { name: 'SMSC', label: 'SMS', x: 0.08, y: 0.50, color: '#10b981' },
+                    { name: 'PGW', label: 'Data', x: 0.08, y: 0.75, color: '#8b5cf6' }
+                ],
+                middle: [
+                    { name: 'COL', label: 'Collection', x: 0.22, y: 0.5, color: '#00e5ff' },
+                    { name: 'VALID', label: 'Validation', x: 0.36, y: 0.5, color: '#00e5ff' },
+                    { name: 'NORM', label: 'Normalize', x: 0.50, y: 0.5, color: '#00e5ff' },
+                    { name: 'ROUTE', label: 'Routing', x: 0.64, y: 0.5, color: '#00e5ff' },
+                    { name: 'XFR', label: 'Transform', x: 0.78, y: 0.5, color: '#8b5cf6' }
+                ],
+                destinations: [
+                    { name: 'BILLING', label: 'Billing', x: 0.91, y: 0.35, color: '#10b981' },
+                    { name: 'DELIVERY', label: 'Delivery', x: 0.91, y: 0.65, color: '#00e5ff' }
+                ]
+            };
+
+            let packets = [];
+
+            // Spawn packets
+            setInterval(() => {
+                const src = stages.sources[Math.floor(Math.random() * stages.sources.length)];
+                packets.push({
+                    color: src.color,
+                    step: 0,
+                    progress: 0,
+                    speed: 0.02 + Math.random() * 0.015,
+                    sourceId: src.name,
+                    destName: Math.random() > 0.45 ? 'BILLING' : 'DELIVERY'
+                });
+            }, 300);
+
+            function drawNode(name, label, nx, ny, color, isMiddle) {
+                // Node Base
+                ctx.beginPath();
+                ctx.arc(nx, ny, isMiddle ? 10 : 13, 0, Math.PI * 2);
+                ctx.fillStyle = '#0a0e1e';
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.5;
+                ctx.fill();
+                ctx.stroke();
+
+                // Ring glow
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 6;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                // Text inside
+                ctx.font = 'bold 8px "IBM Plex Mono", monospace';
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.fillText(name, nx, ny + 3);
+
+                // Label
+                ctx.font = '500 7.5px "Inter", sans-serif';
+                ctx.fillStyle = '#475569';
+                ctx.fillText(label, nx, ny - (isMiddle ? 15 : 18));
+            }
+
+            function drawPipeline() {
+                const w = canvas.width;
+                const h = canvas.height;
+
+                ctx.clearRect(0, 0, w, h);
+
+                // Draw connecting flow lines
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = 'rgba(20, 28, 56, 0.6)';
+
+                // Sources -> Ingest
+                const ingestX = stages.middle[0].x * w;
+                const ingestY = stages.middle[0].y * h;
+                stages.sources.forEach(src => {
+                    ctx.beginPath();
+                    ctx.moveTo(src.x * w, src.y * h);
+                    ctx.lineTo(ingestX, ingestY);
+                    ctx.stroke();
+                });
+
+                // Middle stages connections
+                for (let i = 0; i < stages.middle.length - 1; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(stages.middle[i].x * w, stages.middle[i].y * h);
+                    ctx.lineTo(stages.middle[i+1].x * w, stages.middle[i+1].y * h);
+                    ctx.stroke();
+                }
+
+                // Route -> Destinations
+                const routeX = stages.middle[4].x * w;
+                const routeY = stages.middle[4].y * h;
+                stages.destinations.forEach(dest => {
+                    ctx.beginPath();
+                    ctx.moveTo(routeX, routeY);
+                    ctx.lineTo(dest.x * w, dest.y * h);
+                    ctx.stroke();
+                });
+
+                // Update and draw packets
+                for (let i = packets.length - 1; i >= 0; i--) {
+                    const pkt = packets[i];
+                    pkt.progress += pkt.speed;
+
+                    let sx, sy, ex, ey;
+
+                    if (pkt.step === 0) {
+                        // Source -> Ingestion
+                        const src = stages.sources.find(s => s.name === pkt.sourceId);
+                        sx = src.x * w; sy = src.y * h;
+                        ex = stages.middle[0].x * w; ey = stages.middle[0].y * h;
+                    }
+                    else if (pkt.step === 1) {
+                        // Ingestion -> Validation
+                        sx = stages.middle[0].x * w; sy = stages.middle[0].y * h;
+                        ex = stages.middle[1].x * w; ey = stages.middle[1].y * h;
+                    }
+                    else if (pkt.step === 2) {
+                        // Validation -> Normalization
+                        sx = stages.middle[1].x * w; sy = stages.middle[1].y * h;
+                        ex = stages.middle[2].x * w; ey = stages.middle[2].y * h;
+                    }
+                    else if (pkt.step === 3) {
+                        sx = stages.middle[2].x * w; sy = stages.middle[2].y * h;
+                        ex = stages.middle[3].x * w; ey = stages.middle[3].y * h;
+                    }
+                    else if (pkt.step === 4) {
+                        sx = stages.middle[3].x * w; sy = stages.middle[3].y * h;
+                        ex = stages.middle[4].x * w; ey = stages.middle[4].y * h;
+                    }
+                    else if (pkt.step === 5) {
+                        const dest = stages.destinations.find(d => d.name === pkt.destName);
+                        sx = stages.middle[4].x * w; sy = stages.middle[4].y * h;
+                        ex = dest.x * w; ey = dest.y * h;
+                        pkt.color = dest.color; // Mapped to destination color
+                    }
+
+                    // Coordinates interpolation
+                    const px = sx + (ex - sx) * pkt.progress;
+                    const py = sy + (ey - sy) * pkt.progress;
+
+                    // Draw packet dot
+                    ctx.beginPath();
+                    ctx.arc(px, py, 3, 0, Math.PI * 2);
+                    ctx.fillStyle = pkt.color;
+                    ctx.shadowColor = pkt.color;
+                    ctx.shadowBlur = 8;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    if (pkt.progress >= 1) {
+                        pkt.progress = 0;
+                        pkt.step++;
+                        if (pkt.step > 5) {
+                            packets.splice(i, 1);
+                        }
+                    }
+                }
+
+                // Draw all node icons on top
+                stages.sources.forEach(src => drawNode(src.name, src.label, src.x * w, src.y * h, src.color, false));
+                stages.middle.forEach(mid => drawNode(mid.name, mid.label, mid.x * w, mid.y * h, mid.color, true));
+                stages.destinations.forEach(dest => drawNode(dest.name, dest.label, dest.x * w, dest.y * h, dest.color, false));
+
+                requestAnimationFrame(drawPipeline);
+            }
+            drawPipeline();
+        }
     </script>
 </body>
 </html>

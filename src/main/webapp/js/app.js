@@ -24,8 +24,30 @@ async function fetchJSON(url, options = {}) {
 function showToast(message, type = 'info') {
   const toast = document.createElement('div');
   toast.className = `toast ${type}`;
-  toast.innerText = message;
+  
+  // Choose icon based on type
+  let iconName = 'info';
+  if (type === 'success') iconName = 'check-circle';
+  if (type === 'error') iconName = 'alert-triangle';
+  if (type === 'warning') iconName = 'alert-circle';
+  
+  // Set content with lucide icon
+  toast.innerHTML = `
+    <i data-lucide="${iconName}"></i>
+    <span>${message}</span>
+  `;
+  
   document.body.appendChild(toast);
+
+  // Initialize icon if Lucide is loaded
+  if (window.lucide) {
+    window.lucide.createIcons({
+      attrs: {
+        class: 'toast-icon'
+      },
+      nameAttr: 'data-lucide'
+    });
+  }
 
   // Trigger animation
   setTimeout(() => toast.classList.add('show'), 10);
@@ -50,5 +72,12 @@ function closeModal(modalId) {
 document.addEventListener('click', (e) => {
   if (e.target.classList.contains('modal-overlay')) {
     e.target.classList.remove('active');
+  }
+});
+
+// Initialize Lucide icons on page load
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.lucide) {
+    window.lucide.createIcons();
   }
 });

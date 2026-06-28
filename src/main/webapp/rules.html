@@ -3,51 +3,89 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mediation Rules - Mediation Portal</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Mediation Rules - NOC Mediation Portal</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Stylesheet -->
     <link rel="stylesheet" href="css/style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
     <div class="dashboard-layout">
+        <!-- Sidebar Navigation -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <h2>Mediation</h2>
-                <span style="color: var(--secondary); font-size: 0.8rem; font-weight: 600;">PORTAL</span>
+                <h2>
+                    <i data-lucide="activity" style="color: var(--primary); width: 20px; height: 20px;"></i>
+                    <span>NOC Portal</span>
+                </h2>
+                <div style="display: flex; align-items: center; gap: 0.4rem; padding-left: 1.5rem;">
+                    <span class="status-indicator status-online status-pulsing"></span>
+                    <span style="color: var(--secondary); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;">System Online</span>
+                </div>
             </div>
+            
+            <div class="sidebar-section-title">Operations</div>
             <nav class="sidebar-nav">
-                <a href="dashboard.html" class="nav-item">Dashboard Overview</a>
-                <a href="nodes.html" class="nav-item">Manage Nodes</a>
-                <a href="rules.html" class="nav-item active">Mediation Rules</a>
+                <a href="dashboard.html" class="nav-item">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard Overview</span>
+                </a>
+                <a href="nodes.html" class="nav-item">
+                    <i data-lucide="server"></i>
+                    <span>Manage Nodes</span>
+                </a>
+                <a href="rules.html" class="nav-item active">
+                    <i data-lucide="git-branch"></i>
+                    <span>Mediation Rules</span>
+                </a>
             </nav>
-            <div style="padding: 1.5rem; border-top: 1px solid var(--border);">
-                <a href="/logout" class="nav-item" style="color: var(--danger);">Logout</a>
+            
+            <div style="padding: 0.85rem; border-top: 1px solid var(--border);">
+                <a href="/logout" class="nav-item" style="color: var(--danger);">
+                    <i data-lucide="log-out"></i>
+                    <span>Logout</span>
+                </a>
             </div>
         </aside>
 
+        <!-- Main Content -->
         <main class="main-content">
+            <!-- Header bar -->
             <div class="page-header">
                 <div>
                     <h1>Mediation Rules</h1>
-                    <p style="color: var(--text-muted); margin-top: 0.25rem;">Define routing between upstream and downstream nodes</p>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.15rem;">Define routing connections between upstream and downstream nodes</p>
                 </div>
-                <button class="btn btn-primary" onclick="openRuleModal()">+ Add New Rule</button>
+                
+                <button class="btn btn-primary" onclick="openRuleModal()">
+                    <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+                    <span>Create Rule</span>
+                </button>
             </div>
 
-            <div class="table-container">
-                <table id="rulesTable">
-                    <thead>
-                        <tr>
-                            <th>Rule ID</th>
-                            <th>Source Node (Upstream)</th>
-                            <th>Destination Node (Downstream)</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- Data will be populated here -->
-                    </tbody>
-                </table>
+            <!-- Table Filter Toolbar -->
+            <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(10, 14, 30, 0.4); border: 1px solid var(--border); padding: 0.65rem 1rem; border-radius: var(--radius-lg); backdrop-filter: blur(10px); gap: 1rem;">
+                <div style="position: relative; width: 100%; max-width: 320px;">
+                    <input type="text" id="ruleSearch" class="form-control" placeholder="Search by node name..." style="padding-left: 2.25rem;">
+                    <i data-lucide="search" style="position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text-muted);"></i>
+                </div>
+                <div style="display: flex; gap: 0.5rem; font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono);">
+                    <span>ACTIVE RULES: </span>
+                    <span id="rulesPoolCount" style="color: var(--primary); font-weight: 700;">0</span>
+                </div>
             </div>
+
+            <!-- Rules Flow Grid -->
+            <div class="rules-grid" id="rulesFlowGrid">
+                <!-- Visual Rule Cards will render here -->
+            </div>
+
+            <!-- Hidden table elements to preserve strict DOM binding compatibility if needed -->
+            <table id="rulesTable" style="display: none;">
+                <tbody></tbody>
+            </table>
         </main>
     </div>
 
@@ -55,36 +93,47 @@
     <div class="modal-overlay" id="ruleModalOverlay">
         <div class="modal">
             <div class="modal-header">
-                <h3 id="modalTitle">Add New Rule</h3>
+                <h3 id="modalTitle">Register Rule</h3>
                 <button class="modal-close" onclick="closeModal('ruleModalOverlay')">&times;</button>
             </div>
             <form id="ruleForm">
                 <div class="modal-body">
                     <input type="hidden" id="ruleId">
+                    
                     <div class="form-group">
-                        <label>Source Node</label>
+                        <label for="sourceNode">Source Node (Upstream)</label>
                         <select id="sourceNode" class="form-control" required>
-                            <!-- Options -->
+                            <!-- Options populated dynamically -->
                         </select>
                     </div>
+                    
+                    <div style="display: flex; justify-content: center; margin: 0.25rem 0; color: var(--primary);">
+                        <i data-lucide="arrow-down" style="width: 20px; height: 20px; animation: pulse-arrow 1.2s infinite alternate;"></i>
+                    </div>
+
                     <div class="form-group">
-                        <label>Destination Node</label>
+                        <label for="destNode">Destination Node (Downstream)</label>
                         <select id="destNode" class="form-control" required>
-                            <!-- Options -->
+                            <!-- Options populated dynamically -->
                         </select>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn" style="background: var(--surface-hover); color: white;" onclick="closeModal('ruleModalOverlay')">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Rule</button>
+                    <button type="button" class="btn" style="background: rgba(255,255,255,0.03); border-color: var(--border);" onclick="closeModal('ruleModalOverlay')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i data-lucide="save" style="width: 14px; height: 14px;"></i>
+                        <span>Save Rule</span>
+                    </button>
                 </div>
             </form>
         </div>
     </div>
 
+    <!-- Scripts -->
     <script src="js/app.js"></script>
     <script>
         let nodesList = [];
+        let rulesData = [];
 
         document.addEventListener('DOMContentLoaded', async () => {
             await loadNodes();
@@ -100,7 +149,7 @@
                 
                 let options = '<option value="">Select a node...</option>';
                 nodesList.forEach(node => {
-                    options += `<option value="${node.id}">${node.nodeName} (${node.host})</option>`;
+                    options += `<option value="${node.id}">${node.nodeName} (${node.host}:${node.port})</option>`;
                 });
                 
                 sourceSelect.innerHTML = options;
@@ -113,42 +162,145 @@
             return node ? node.nodeName : `Unknown Node (${id})`;
         }
 
+        function getNodeObject(id) {
+            return nodesList.find(n => n.id === id);
+        }
+
         async function loadRules() {
             const res = await fetchJSON('/api/rules');
             if (res && res.ok) {
-                const tbody = document.querySelector('#rulesTable tbody');
-                tbody.innerHTML = '';
-                res.data.forEach(rule => {
-                    tbody.innerHTML += `
-                        <tr>
-                            <td>${rule.id}</td>
-                            <td>${getNodeName(rule.sourceNodeId)}</td>
-                            <td>${getNodeName(rule.destinationNodeId)}</td>
-                            <td class="actions">
-                                <button class="btn-icon" onclick="editRule(${rule.id}, ${rule.sourceNodeId}, ${rule.destinationNodeId})" title="Edit">✏️</button>
-                                <button class="btn-icon" onclick="deleteRule(${rule.id})" style="color: var(--danger);" title="Delete">🗑️</button>
-                            </td>
-                        </tr>
-                    `;
-                });
+                rulesData = res.data;
+                document.getElementById('rulesPoolCount').innerText = rulesData.length;
+                renderRules(rulesData);
             }
         }
 
+        function renderRules(list) {
+            const grid = document.getElementById('rulesFlowGrid');
+            grid.innerHTML = '';
+            
+            // Mirror to fallback hidden table body if any script expects it
+            const tbody = document.querySelector('#rulesTable tbody');
+            tbody.innerHTML = '';
+
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1 / -1; width: 100%;">
+                        <div class="empty-state">
+                            <i data-lucide="git-fork" class="empty-state-icon"></i>
+                            <h3>No Mediation Rules Configured</h3>
+                            <p style="color: var(--text-muted); font-size: 0.8rem; margin-top:0.25rem;">Create a rule to define how data packets route from collectors to billing gateways.</p>
+                        </div>
+                    </div>
+                `;
+                if (window.lucide) window.lucide.createIcons();
+                return;
+            }
+
+            list.forEach(rule => {
+                const srcNode = getNodeObject(rule.sourceNodeId);
+                const destNode = getNodeObject(rule.destinationNodeId);
+                
+                const srcName = srcNode ? srcNode.nodeName : `Node #${rule.sourceNodeId}`;
+                const destName = destNode ? destNode.nodeName : `Node #${rule.destinationNodeId}`;
+                
+                const srcHost = srcNode ? `${srcNode.host}:${srcNode.port}` : 'unknown';
+                const destHost = destNode ? `${destNode.host}:${destNode.port}` : 'unknown';
+
+                // Determine icon names
+                let srcIcon = 'server';
+                const srcLower = srcName.toLowerCase();
+                if (srcLower.includes('msc')) srcIcon = 'phone-call';
+                else if (srcLower.includes('sms')) srcIcon = 'message-square';
+                else if (srcLower.includes('pgw')) srcIcon = 'globe';
+
+                let destIcon = 'database';
+
+                // Render visual flow card
+                grid.innerHTML += `
+                    <div class="rule-card">
+                        <div class="rule-card-header">
+                            <span class="rule-card-id">RULE ID #${rule.id}</span>
+                            <span style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; font-weight: bold; letter-spacing: 0.05em;">Mediation Router</span>
+                        </div>
+                        
+                        <div class="rule-card-flow">
+                            <div class="flow-node">
+                                <div class="flow-node-icon" style="color: var(--primary); border-color: rgba(0, 229, 255, 0.15);">
+                                    <i data-lucide="${srcIcon}" style="width: 16px; height: 16px;"></i>
+                                </div>
+                                <div class="flow-node-name">${srcName}</div>
+                                <div style="font-size: 0.6rem; color: var(--text-muted); font-family: var(--font-mono);">${srcHost}</div>
+                            </div>
+                            
+                            <div class="flow-arrow">
+                                <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
+                            </div>
+                            
+                            <div class="flow-node">
+                                <div class="flow-node-icon" style="color: var(--secondary); border-color: rgba(16, 185, 129, 0.15);">
+                                    <i data-lucide="${destIcon}" style="width: 16px; height: 16px;"></i>
+                                </div>
+                                <div class="flow-node-name">${destName}</div>
+                                <div style="font-size: 0.6rem; color: var(--text-muted); font-family: var(--font-mono);">${destHost}</div>
+                            </div>
+                        </div>
+
+                        <div class="rule-card-actions" style="display: flex; justify-content: flex-end; gap: 0.35rem; border-top: 1px solid rgba(255,255,255,0.03); padding-top: 0.4rem; margin-top: 0.2rem;">
+                            <button class="btn-icon" onclick="editRule(${rule.id}, ${rule.sourceNodeId}, ${rule.destinationNodeId})" title="Configure Rule">
+                                <i data-lucide="edit" style="color: var(--primary); width: 13px; height: 13px;"></i>
+                            </button>
+                            <button class="btn-icon" onclick="deleteRule(${rule.id})" title="Delete Rule">
+                                <i data-lucide="trash-2" style="color: var(--danger); width: 13px; height: 13px;"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                // Hidden table populate
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${rule.id}</td>
+                        <td>${srcName}</td>
+                        <td>${destName}</td>
+                        <td>
+                            <button onclick="editRule(${rule.id}, ${rule.sourceNodeId}, ${rule.destinationNodeId})">Edit</button>
+                            <button onclick="deleteRule(${rule.id})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        // Search Filter (Client Side)
+        document.getElementById('ruleSearch').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase();
+            const filtered = rulesData.filter(rule => {
+                const srcName = getNodeName(rule.sourceNodeId).toLowerCase();
+                const destName = getNodeName(rule.destinationNodeId).toLowerCase();
+                return srcName.includes(q) || destName.includes(q) || rule.id.toString().includes(q);
+            });
+            renderRules(filtered);
+        });
+
         function openRuleModal() {
-            document.getElementById('modalTitle').innerText = 'Add New Rule';
+            document.getElementById('modalTitle').innerText = 'Register Rule';
             document.getElementById('ruleForm').reset();
             document.getElementById('ruleId').value = '';
             openModal('ruleModalOverlay');
         }
 
         function editRule(id, sourceId, destId) {
-            document.getElementById('modalTitle').innerText = 'Edit Rule';
+            document.getElementById('modalTitle').innerText = 'Configure Rule';
             document.getElementById('ruleId').value = id;
             document.getElementById('sourceNode').value = sourceId;
             document.getElementById('destNode').value = destId;
             openModal('ruleModalOverlay');
         }
 
+        // Form submit (retaining original logic exactly)
         document.getElementById('ruleForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const id = document.getElementById('ruleId').value;
@@ -165,11 +317,19 @@
                 method = 'PUT';
             }
 
+            const saveBtn = e.target.querySelector('button[type="submit"]');
+            const originalHTML = saveBtn.innerHTML;
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<span>Saving...</span>';
+
             const res = await fetchJSON(url, {
                 method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
+
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = originalHTML;
 
             if (res && res.ok) {
                 showToast(res.data.message || 'Saved successfully', 'success');
@@ -180,12 +340,13 @@
             }
         });
 
+        // Delete rule (retaining original logic exactly)
         async function deleteRule(id) {
             if (!confirm('Are you sure you want to delete this rule?')) return;
             
             const res = await fetchJSON(`/api/rules/${id}`, { method: 'DELETE' });
             if (res && res.ok) {
-                showToast('Rule deleted', 'success');
+                showToast('Rule deleted successfully', 'success');
                 loadRules();
             } else {
                 showToast('Failed to delete rule', 'error');

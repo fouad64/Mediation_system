@@ -3,51 +3,129 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Nodes - Mediation Portal</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Manage Nodes - NOC Mediation Portal</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Stylesheet -->
     <link rel="stylesheet" href="css/style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
     <div class="dashboard-layout">
+        <!-- Sidebar Navigation -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <h2>Mediation</h2>
-                <span style="color: var(--secondary); font-size: 0.8rem; font-weight: 600;">PORTAL</span>
+                <h2>
+                    <i data-lucide="activity" style="color: var(--primary); width: 20px; height: 20px;"></i>
+                    <span>NOC Portal</span>
+                </h2>
+                <div style="display: flex; align-items: center; gap: 0.4rem; padding-left: 1.5rem;">
+                    <span class="status-indicator status-online status-pulsing"></span>
+                    <span style="color: var(--secondary); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;">System Online</span>
+                </div>
             </div>
+
+            <div class="sidebar-section-title">Operations</div>
             <nav class="sidebar-nav">
-                <a href="dashboard.html" class="nav-item">Dashboard Overview</a>
-                <a href="nodes.html" class="nav-item active">Manage Nodes</a>
-                <a href="rules.html" class="nav-item">Mediation Rules</a>
+                <a href="dashboard.html" class="nav-item">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard Overview</span>
+                </a>
+                <a href="nodes.html" class="nav-item active">
+                    <i data-lucide="server"></i>
+                    <span>Manage Nodes</span>
+                </a>
+                <a href="rules.html" class="nav-item">
+                    <i data-lucide="git-branch"></i>
+                    <span>Mediation Rules</span>
+                </a>
             </nav>
-            <div style="padding: 1.5rem; border-top: 1px solid var(--border);">
-                <a href="/logout" class="nav-item" style="color: var(--danger);">Logout</a>
+
+            <div style="padding: 0.85rem; border-top: 1px solid var(--border);">
+                <a href="/logout" class="nav-item" style="color: var(--danger);">
+                    <i data-lucide="log-out"></i>
+                    <span>Logout</span>
+                </a>
             </div>
         </aside>
 
+        <!-- Main Content -->
         <main class="main-content">
+            <!-- Header bar -->
             <div class="page-header">
                 <div>
-                    <h1>Manage Nodes</h1>
-                    <p style="color: var(--text-muted); margin-top: 0.25rem;">View, add, update, and delete system nodes</p>
+                    <h1>Manage Network Elements</h1>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.15rem;">Register, configure, and monitor collection points & downstream gateways</p>
                 </div>
-                <button class="btn btn-primary" onclick="openNodeModal()">+ Add New Node</button>
+
+                <button class="btn btn-primary" onclick="openNodeModal()">
+                    <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+                    <span>Register Node</span>
+                </button>
             </div>
 
-            <div class="table-container">
-                <table id="nodesTable">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Node Name</th>
-                            <th>IP Address</th>
-                            <th>Port</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- Data will be populated here -->
-                    </tbody>
-                </table>
+            <!-- Table Filter Toolbar -->
+            <div class="nodes-command-bar">
+                <div style="position: relative; width: 100%; max-width: 320px;">
+                    <input type="text" id="nodeSearch" class="form-control" placeholder="Search by name, IP, or ID..." style="padding-left: 2.25rem;">
+                    <i data-lucide="search" style="position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text-muted);"></i>
+                </div>
+                <div class="summary-stats-bar">
+                    <div class="summary-stat">
+                        <div class="summary-stat-icon"><i data-lucide="server"></i></div>
+                        <div class="summary-stat-text">
+                            <span class="summary-stat-label">Pool</span>
+                            <span class="summary-stat-value" id="nodePoolCount">0</span>
+                        </div>
+                    </div>
+                    <div class="summary-stat">
+                        <div class="summary-stat-icon"><i data-lucide="radio-tower"></i></div>
+                        <div class="summary-stat-text">
+                            <span class="summary-stat-label">Collectors</span>
+                            <span class="summary-stat-value" id="collectorCount">0</span>
+                        </div>
+                    </div>
+                    <div class="summary-stat">
+                        <div class="summary-stat-icon"><i data-lucide="database"></i></div>
+                        <div class="summary-stat-text">
+                            <span class="summary-stat-label">Gateways</span>
+                            <span class="summary-stat-value" id="gatewayCount">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HYBRID VIEW SECTION 1: Upper grid representing nodes as server blades -->
+            <div class="server-grid" id="nodesServerGrid">
+                <!-- Server blade cards will be rendered here dynamically -->
+            </div>
+
+            <!-- HYBRID VIEW SECTION 2: Bottom detailed data list table -->
+            <div class="panel" style="padding: 0;">
+                <div class="panel-header" style="padding: 0.85rem 1.15rem; margin-bottom: 0;">
+                    <h3 class="panel-title">
+                        <i data-lucide="list" style="color: var(--primary);"></i>
+                        Detailed Elements Inventory
+                    </h3>
+                </div>
+                <div class="table-container" style="border: none; border-radius: 0;">
+                    <table id="nodesTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 8%;">ID</th>
+                                <th style="width: 22%;">Element Name</th>
+                                <th style="width: 25%;">Node Role</th>
+                                <th style="width: 23%;">Host / IP Address</th>
+                                <th style="width: 10%;">SFTP Port</th>
+                                <th style="width: 12%; text-align: center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Table rows populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </main>
     </div>
@@ -56,68 +134,230 @@
     <div class="modal-overlay" id="nodeModalOverlay">
         <div class="modal">
             <div class="modal-header">
-                <h3 id="modalTitle">Add New Node</h3>
+                <h3 id="modalTitle">Register Node</h3>
                 <button class="modal-close" onclick="closeModal('nodeModalOverlay')">&times;</button>
             </div>
             <form id="nodeForm">
                 <div class="modal-body">
                     <input type="hidden" id="nodeId">
                     <div class="form-group">
-                        <label>Node Name</label>
-                        <input type="text" id="nodeName" class="form-control" required>
+                        <label for="nodeName">Node Name</label>
+                        <input type="text" id="nodeName" class="form-control" placeholder="e.g. MSC_NEW, PREPAID" required>
                     </div>
                     <div class="form-group">
-                        <label>IP Address</label>
-                        <input type="text" id="nodeIp" class="form-control" required>
+                        <label for="nodeIp">IP Address / Host</label>
+                        <input type="text" id="nodeIp" class="form-control" placeholder="e.g. 192.168.1.100 or localhost" required>
                     </div>
                     <div class="form-group">
-                        <label>Port</label>
-                        <input type="number" id="nodePort" class="form-control" required>
+                        <label for="nodePort">Port</label>
+                        <input type="number" id="nodePort" class="form-control" placeholder="e.g. 2221" required>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn" style="background: var(--surface-hover); color: white;" onclick="closeModal('nodeModalOverlay')">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Node</button>
+                    <button type="button" class="btn" style="background: rgba(255,255,255,0.03); border-color: var(--border);" onclick="closeModal('nodeModalOverlay')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i data-lucide="save" style="width: 14px; height: 14px;"></i>
+                        <span>Save Node</span>
+                    </button>
                 </div>
             </form>
         </div>
     </div>
 
+    <!-- Scripts -->
     <script src="js/app.js"></script>
     <script>
+        let nodesData = [];
+
         document.addEventListener('DOMContentLoaded', loadNodes);
 
         async function loadNodes() {
             const res = await fetchJSON('/api/nodes');
             if (res && res.ok) {
-                const tbody = document.querySelector('#nodesTable tbody');
-                tbody.innerHTML = '';
-                res.data.forEach(node => {
-                    tbody.innerHTML += `
-                        <tr>
-                            <td>${node.id}</td>
-                            <td>${node.nodeName}</td>
-                            <td>${node.host}</td>
-                            <td>${node.port}</td>
-                            <td class="actions">
-                                <button class="btn-icon" onclick="editNode(${node.id}, '${node.nodeName}', '${node.host}', ${node.port})" title="Edit">✏️</button>
-                                <button class="btn-icon" onclick="deleteNode(${node.id})" style="color: var(--danger);" title="Delete">🗑️</button>
-                            </td>
-                        </tr>
-                    `;
-                });
+                nodesData = res.data;
+                document.getElementById('nodePoolCount').innerText = nodesData.length;
+                updateNodeSummary(nodesData);
+                renderNodes(nodesData);
             }
         }
 
+        function updateNodeSummary(list) {
+            const collectors = list.filter(node => {
+                const name = node.nodeName.toLowerCase();
+                return name.includes('msc') || name.includes('sms') || name.includes('pgw');
+            }).length;
+            document.getElementById('collectorCount').innerText = collectors;
+            document.getElementById('gatewayCount').innerText = Math.max(list.length - collectors, 0);
+        }
+
+        function renderNodes(list) {
+            const grid = document.getElementById('nodesServerGrid');
+            const tbody = document.querySelector('#nodesTable tbody');
+
+            grid.innerHTML = '';
+            tbody.innerHTML = '';
+
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1 / -1; width: 100%;">
+                        <div class="empty-state">
+                            <i data-lucide="server-off" class="empty-state-icon"></i>
+                            <h3>No Operational Elements</h3>
+                            <p style="color: var(--text-muted); font-size: 0.8rem;">Click 'Register Node' to configure a collector or billing gateway.</p>
+                        </div>
+                    </div>
+                `;
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center" style="padding: 1.5rem; color: var(--text-muted);">
+                            No data elements in list matching query filters
+                        </td>
+                    </tr>
+                `;
+                if (window.lucide) window.lucide.createIcons();
+                return;
+            }
+
+            list.forEach(node => {
+                const nameLower = node.nodeName.toLowerCase();
+                let typeBadge = '';
+                let isUpstream = true;
+                let iconName = 'server';
+
+                if (nameLower.includes('msc') || nameLower.includes('sms') || nameLower.includes('pgw')) {
+                    typeBadge = '<span class="badge badge-primary">Upstream Collector</span>';
+                    isUpstream = true;
+                    if (nameLower.includes('msc')) {
+                        iconName = 'phone-call';
+                    } else if (nameLower.includes('sms')) {
+                        iconName = 'message-square';
+                    } else if (nameLower.includes('pgw')) {
+                        iconName = 'globe';
+                    }
+                } else {
+                    typeBadge = '<span class="badge badge-success">Downstream Gateway</span>';
+                    isUpstream = false;
+                    iconName = 'database';
+                }
+
+                // 1. Render Server Blade Card (Top Grid)
+                grid.innerHTML += `
+                    <div class="server-blade ${isUpstream ? '' : 'downstream'}">
+                        <div class="server-header">
+                            <span class="server-title">
+                                <span class="server-blade-icon-wrap ${isUpstream ? 'upstream' : 'downstream'}">
+                                    <i data-lucide="${iconName}" style="width: 20px; height: 20px; color: ${isUpstream ? 'var(--primary)' : 'var(--secondary)'};"></i>
+                                </span>
+                                <span>
+                                    <span class="server-title-main">${node.nodeName}</span>
+                                    <span class="server-title-sub">${isUpstream ? 'Collection Edge' : 'Delivery Gateway'}</span>
+                                </span>
+                            </span>
+                            <div class="server-led-panel">
+                                <span class="led led-active" title="Database record present"></span>
+                                <span class="led led-link" title="Endpoint configuration present"></span>
+                            </div>
+                        </div>
+
+                        <div class="server-health-row">
+                            <div class="server-blade-icon-wrap ${isUpstream ? 'upstream' : 'downstream'}">
+                                <i data-lucide="${isUpstream ? 'radio-tower' : 'database'}" style="width: 20px; height: 20px; color: ${isUpstream ? 'var(--primary)' : 'var(--secondary)'};"></i>
+                            </div>
+                            <div class="server-health-copy">
+                                ${typeBadge}
+                                <div class="server-health-status">
+                                    <span class="status-indicator status-online status-pulsing"></span>
+                                    Configured in Database
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="server-spec-grid">
+                            <div class="server-spec-item">
+                                <span>NODE ID</span>
+                                <span>#${node.id}</span>
+                            </div>
+                            <div class="server-spec-item">
+                                <span>PORT</span>
+                                <span>${node.port}</span>
+                            </div>
+                            <div class="server-spec-item" style="grid-column: 1 / -1;">
+                                <span>HOST / ADDRESS</span>
+                                <span>${node.host}:${node.port}</span>
+                            </div>
+                            <div class="server-spec-item">
+                                <span>ROLE</span>
+                                <span>${isUpstream ? 'Collector' : 'Gateway'}</span>
+                            </div>
+                            <div class="server-spec-item">
+                                <span>STATUS</span>
+                                <span>Configured</span>
+                            </div>
+                        </div>
+
+                        <div class="server-actions">
+                            <button class="btn-icon" onclick="editNode(${node.id}, '${node.nodeName}', '${node.host}', ${node.port})" title="Configure Element">
+                                <i data-lucide="edit" style="color: var(--primary); width: 13px; height: 13px;"></i>
+                            </button>
+                            <button class="btn-icon" onclick="deleteNode(${node.id})" title="Decommission Element">
+                                <i data-lucide="trash-2" style="color: var(--danger); width: 13px; height: 13px;"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                // 2. Render Table Row (Bottom Panel)
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="node-row-id">#${node.id}</td>
+                        <td class="node-row-name">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <i data-lucide="${iconName}" style="width:14px;height:14px;color:var(--text-muted);"></i>
+                                <strong>${node.nodeName}</strong>
+                            </div>
+                        </td>
+                        <td>${typeBadge}</td>
+                        <td class="node-row-ip">${node.host}</td>
+                        <td class="node-row-port">${node.port}</td>
+                        <td style="text-align: center;">
+                            <div style="display: inline-flex; gap: 0.35rem;">
+                                <button class="btn-icon" onclick="editNode(${node.id}, '${node.nodeName}', '${node.host}', ${node.port})" title="Configure">
+                                    <i data-lucide="edit" style="color: var(--primary); width: 13px; height: 13px;"></i>
+                                </button>
+                                <button class="btn-icon" onclick="deleteNode(${node.id})" title="Decommission">
+                                    <i data-lucide="trash-2" style="color: var(--danger); width: 13px; height: 13px;"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        // Live Filter (Search on-type)
+        document.getElementById('nodeSearch').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase();
+            const filtered = nodesData.filter(node =>
+                node.nodeName.toLowerCase().includes(q) ||
+                node.host.toLowerCase().includes(q) ||
+                node.id.toString().includes(q)
+            );
+            document.getElementById('nodePoolCount').innerText = filtered.length;
+            updateNodeSummary(filtered);
+            renderNodes(filtered);
+        });
+
         function openNodeModal() {
-            document.getElementById('modalTitle').innerText = 'Add New Node';
+            document.getElementById('modalTitle').innerText = 'Register Node';
             document.getElementById('nodeForm').reset();
             document.getElementById('nodeId').value = '';
             openModal('nodeModalOverlay');
         }
 
         function editNode(id, name, ip, port) {
-            document.getElementById('modalTitle').innerText = 'Edit Node';
+            document.getElementById('modalTitle').innerText = 'Configure Node';
             document.getElementById('nodeId').value = id;
             document.getElementById('nodeName').value = name;
             document.getElementById('nodeIp').value = ip;
@@ -125,28 +365,37 @@
             openModal('nodeModalOverlay');
         }
 
+        // Form submission (retaining original logic exactly)
         document.getElementById('nodeForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const id = document.getElementById('nodeId').value;
             const nodeName = document.getElementById('nodeName').value;
             const host = document.getElementById('nodeIp').value;
             const port = parseInt(document.getElementById('nodePort').value);
-            
+
             const payload = { nodeName, host, port };
-            
+
             let url = '/api/nodes';
             let method = 'POST';
-            
+
             if (id) {
                 url = `/api/nodes/${id}`;
                 method = 'PUT';
             }
+
+            const saveBtn = e.target.querySelector('button[type="submit"]');
+            const originalHTML = saveBtn.innerHTML;
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<span>Saving...</span>';
 
             const res = await fetchJSON(url, {
                 method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
+
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = originalHTML;
 
             if (res && res.ok) {
                 showToast(res.data.message || 'Saved successfully', 'success');
@@ -157,12 +406,13 @@
             }
         });
 
+        // Delete node (retaining original logic exactly)
         async function deleteNode(id) {
             if (!confirm('Are you sure you want to delete this node?')) return;
-            
+
             const res = await fetchJSON(`/api/nodes/${id}`, { method: 'DELETE' });
             if (res && res.ok) {
-                showToast('Node deleted', 'success');
+                showToast('Node deleted successfully', 'success');
                 loadNodes();
             } else {
                 showToast('Failed to delete node', 'error');

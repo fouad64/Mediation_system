@@ -4,46 +4,76 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Mediation Portal</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Login - NOC Mediation Portal</title>
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Stylesheet -->
     <link rel="stylesheet" href="css/style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 
 <body>
     <div class="auth-wrapper">
+        <!-- Interactive Canvas Background -->
+        <canvas id="networkBg" class="auth-canvas-bg"></canvas>
+
         <div class="auth-card">
             <div class="text-center mb-3">
+                <div
+                    style="display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 50%; background: rgba(0, 229, 255, 0.1); border: 1px solid rgba(0, 229, 255, 0.35); margin-bottom: 1rem; box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);">
+                    <i data-lucide="shield-alert" style="color: var(--primary); width: 24px; height: 24px;"></i>
+                </div>
                 <h2>Mediation Portal</h2>
-                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;">Enter your credentials to
-                    access the system</p>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem; letter-spacing: 0.02em;">
+                    Secure Mediation Operations Gateway
+                </p>
             </div>
 
             <form id="loginForm">
                 <div class="form-group">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" class="form-control" placeholder="Enter your username" required>
+                    <label for="username">Operator Username</label>
+                    <div style="position: relative;">
+                        <input type="text" id="username" class="form-control" placeholder="Enter operator ID" required
+                            style="padding-left: 2.75rem;">
+                        <i data-lucide="user"
+                            style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--text-muted);"></i>
+                    </div>
                 </div>
                 <div class="form-group mb-3">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" class="form-control" placeholder="Enter your password"
-                        required>
+                    <label for="password">Access Passphrase</label>
+                    <div style="position: relative;">
+                        <input type="password" id="password" class="form-control" placeholder="Enter passphrase"
+                            required style="padding-left: 2.75rem;">
+                        <i data-lucide="lock"
+                            style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--text-muted);"></i>
+                    </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <span>Authenticate</span>
+                    <i data-lucide="log-in" style="width: 16px; height: 16px;"></i>
+                </button>
             </form>
         </div>
     </div>
 
+    <!-- Scripts -->
     <script src="js/app.js"></script>
     <script>
+        // Form submission logic (retaining original logic exactly)
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const username = document.getElementById('username').value;
             const password = document.getElementById('password').value;
 
             const btn = e.target.querySelector('button');
-            btn.innerText = 'Signing in...';
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<span>Authenticating...</span><i class="status-pulsing" data-lucide="loader" style="width:16px;height:16px;"></i>';
             btn.disabled = true;
+            if (window.lucide) window.lucide.createIcons();
 
             try {
                 const response = await fetch('/login', {
@@ -57,15 +87,84 @@
                 if (response.ok && data.success) {
                     window.location.href = 'dashboard.html';
                 } else {
-                    showToast(data.message || 'Login failed', 'error');
+                    showToast(data.message || 'Authentication failed', 'error');
                 }
             } catch (error) {
-                showToast('Network error', 'error');
+                showToast('NOC Gateway connection error', 'error');
             } finally {
-                btn.innerText = 'Sign In';
+                btn.innerHTML = originalHTML;
                 btn.disabled = false;
+                if (window.lucide) window.lucide.createIcons();
             }
         });
+
+        // Network Background Animation
+        const canvas = document.getElementById('networkBg');
+        const ctx = canvas.getContext('2d');
+        let points = [];
+        const maxPoints = 55;
+        const connectDist = 110;
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Point {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.7;
+                this.vy = (Math.random() - 0.5) * 0.7;
+                this.radius = Math.random() * 2 + 1;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 229, 255, 0.4)';
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < maxPoints; i++) points.push(new Point());
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw connections
+            for (let i = 0; i < points.length; i++) {
+                for (let j = i + 1; j < points.length; j++) {
+                    const dx = points[i].x - points[j].x;
+                    const dy = points[i].y - points[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < connectDist) {
+                        const alpha = (1 - dist / connectDist) * 0.12;
+                        ctx.strokeStyle = `rgba(0, 229, 255, ${alpha})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(points[i].x, points[i].y);
+                        ctx.lineTo(points[j].x, points[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            points.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+        animate();
     </script>
 </body>
 
